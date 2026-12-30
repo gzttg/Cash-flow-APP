@@ -1,0 +1,6 @@
+{
+  "name": "翠流記帳 — 三池按期記帳 PWA",
+  "description": "Local-First 三池隔離與不規律按期個人記帳 PWA，支援餘額切割器、退款轉現金全程留痕、GitHub Gist 逐筆合併同步與 Gemini 語音截圖速記。",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": []
+}
