@@ -12,12 +12,14 @@
   <meta name="description" content="翠流記帳（Emerald Flow）— 純單檔 Local-First 三池隔離與不規律按期個人記帳系統，支援餘額切割器、退款轉現金全程留痕、GitHub Gist 自動探索同步與 Gemini 雙軌語音／發票速記。">
   <meta property="og:title" content="翠流記帳 — 三池按期極簡記帳">
   <meta property="og:description" content="純單檔 Local-First 三池隔離與不規律按期個人記帳系統，支援餘額切割器、退款轉現金、GitHub Gist 同步與 Gemini 雙軌語音速記。">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%23059669'/%3E%3Cpath d='M44 74c0-11 9-20 20-20h64c11 0 20 9 20 20v48c0 11-9 20-20 20H64c-11 0-20-9-20-20V74z' fill='none' stroke='%23ffffff' stroke-width='11' stroke-linejoin='round'/%3E%3Cpath d='M46 82h100' stroke='%23ffffff' stroke-width='10' stroke-linecap='round'/%3E%3Cpath d='M64 114c12-10 24-10 36 0s24 10 32-2' fill='none' stroke='%23A7F3D0' stroke-width='10' stroke-linecap='round'/%3E%3Ccircle cx='132' cy='108' r='7' fill='%23ffffff'/%3E%3C/svg%3E">
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%23059669'/%3E%3Cpath d='M44 74c0-11 9-20 20-20h64c11 0 20 9 20 20v48c0 11-9 20-20 20H64c-11 0-20-9-20-20V74z' fill='none' stroke='%23ffffff' stroke-width='11' stroke-linejoin='round'/%3E%3Cpath d='M46 82h100' stroke='%23ffffff' stroke-width='10' stroke-linecap='round'/%3E%3Cpath d='M64 114c12-10 24-10 36 0s24 10 32-2' fill='none' stroke='%23A7F3D0' stroke-width='10' stroke-linecap='round'/%3E%3Ccircle cx='132' cy='108' r='7' fill='%23ffffff'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
   <title>翠流記帳 — 三池按期極簡記帳</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap">
   <style>
     :root {
       --bg: #F8FAFC;
@@ -35,7 +37,7 @@
       --warning: #D97706;
       --warning-soft: #FFFBEB;
       --sky: #0284C7;
-      --font-sans: "Google Sans Flex", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-sans: "Google Sans Flex", "Noto Sans TC", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
       --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
       --font-scale: 1;
       --vvh: 100dvh;
@@ -45,6 +47,14 @@
       --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
       --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.16);
       --ease-m3: cubic-bezier(0.2, 0, 0, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    html[lang="zh-Hans"] {
+      --font-sans: "Google Sans Flex", "Noto Sans SC", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    html[lang="en"] {
+      --font-sans: "Google Sans Flex", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
     [data-theme="dark"] {
@@ -93,12 +103,40 @@
       border: none;
       background: none;
       padding: 0;
-      transition: transform 160ms var(--ease-m3), background-color 160ms var(--ease-m3), color 160ms var(--ease-m3), opacity 160ms var(--ease-m3);
+      position: relative;
+      transition: transform 150ms var(--ease-m3), background-color 150ms var(--ease-m3), color 150ms var(--ease-m3), border-color 150ms var(--ease-m3), box-shadow 150ms var(--ease-m3), opacity 150ms var(--ease-m3);
     }
     button:focus-visible, input:focus-visible, select:focus-visible {
       outline: 2px solid var(--primary);
       outline-offset: 2px;
     }
+
+    /* Tactile Ripple Feedback UX */
+    .ripple-host {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+    }
+    .ux-ripple-wave {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(0);
+      background: currentColor;
+      opacity: 0.16;
+      animation: uxRippleAnim 460ms var(--ease-m3) forwards;
+      z-index: 0;
+    }
+    @keyframes uxRippleAnim {
+      0% { transform: translate(-50%, -50%) scale(0); opacity: 0.2; }
+      65% { opacity: 0.12; }
+      100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ux-ripple-wave { display: none; }
+      button, .tx-row, .fab-btn { transition-duration: 0.01ms !important; }
+    }
+
     .num {
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
@@ -120,7 +158,7 @@
       border-bottom: 1px solid var(--border);
       align-items: center;
       justify-content: space-between;
-      gap: 32px;
+      gap: 24px;
     }
     .brand-wordmark {
       font-size: 1.12rem;
@@ -133,25 +171,29 @@
     .desktop-nav {
       display: flex;
       align-items: center;
-      gap: 28px;
+      gap: 24px;
     }
     .desktop-nav-btn {
       font-size: 0.9rem;
       font-weight: 500;
       color: var(--text-muted);
-      padding: 8px 2px;
+      padding: 8px 6px;
+      border-radius: 8px 8px 0 0;
       border-bottom: 2px solid transparent;
       white-space: nowrap;
       flex-shrink: 0;
     }
-    .desktop-nav-btn:hover { color: var(--text); }
+    @media (hover: hover) {
+      .desktop-nav-btn:hover { color: var(--text); background: var(--surface-alt); }
+    }
+    .desktop-nav-btn:active { transform: scale(0.96); }
     .desktop-nav-btn.active {
       color: var(--text);
       font-weight: 600;
       border-bottom-color: var(--primary);
     }
 
-    /* Buttons (Material 3 Micro-Bounce) */
+    /* Buttons (Material 3 Micro-Bounce + Tactile Press) */
     .btn-primary {
       background: var(--primary);
       color: #FFFFFF;
@@ -166,10 +208,13 @@
       gap: 6px;
       white-space: nowrap;
       flex-shrink: 0;
+      box-shadow: 0 1px 2px rgba(5, 150, 105, 0.2);
     }
-    .btn-primary:hover { background: var(--primary-dark); }
-    .btn-primary:active { transform: scale(0.96); }
-    .btn-primary:disabled { opacity: 0.48; cursor: not-allowed; transform: none; }
+    @media (hover: hover) {
+      .btn-primary:hover { background: var(--primary-dark); box-shadow: 0 4px 12px rgba(5, 150, 105, 0.26); }
+    }
+    .btn-primary:active { transform: scale(0.95); box-shadow: none; }
+    .btn-primary:disabled { opacity: 0.48; cursor: not-allowed; transform: none; box-shadow: none; }
 
     .btn-outline {
       background: var(--surface);
@@ -187,9 +232,11 @@
       white-space: nowrap;
       flex-shrink: 0;
     }
-    .btn-outline:hover { background: var(--surface-alt); }
-    .btn-outline:active { transform: scale(0.96); }
-    .btn-outline:disabled { opacity: 0.48; cursor: not-allowed; }
+    @media (hover: hover) {
+      .btn-outline:hover { background: var(--surface-alt); border-color: rgba(100, 116, 139, 0.35); }
+    }
+    .btn-outline:active { transform: scale(0.96); background: var(--surface-alt); }
+    .btn-outline:disabled { opacity: 0.48; cursor: not-allowed; transform: none; }
 
     .btn-danger-outline {
       background: transparent;
@@ -207,7 +254,10 @@
       white-space: nowrap;
       flex-shrink: 0;
     }
-    .btn-danger-outline:active { transform: scale(0.96); }
+    @media (hover: hover) {
+      .btn-danger-outline:hover { background: var(--danger-soft); }
+    }
+    .btn-danger-outline:active { transform: scale(0.96); background: var(--danger-soft); }
 
     .btn-danger {
       background: var(--danger);
@@ -223,14 +273,17 @@
       gap: 6px;
       white-space: nowrap;
     }
-    .btn-danger:active { transform: scale(0.96); }
+    @media (hover: hover) {
+      .btn-danger:hover { filter: brightness(0.94); }
+    }
+    .btn-danger:active { transform: scale(0.95); }
 
     /* Cloud Sync Status Button */
     .sync-btn {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      min-height: 36px;
+      min-height: 34px;
       padding: 0 10px;
       border-radius: 10px;
       font-size: 0.74rem;
@@ -247,7 +300,7 @@
       color: var(--text);
       border: 1px solid var(--border);
     }
-    .sync-btn:active { transform: scale(0.95); }
+    .sync-btn:active { transform: scale(0.94); }
     @keyframes spinAnim { to { transform: rotate(360deg); } }
     .spin { animation: spinAnim 1s linear infinite; display: inline-flex; }
 
@@ -293,6 +346,7 @@
       font-size: 1.08rem;
       font-weight: 700;
       margin: 0;
+      min-width: 0;
     }
 
     /* Cards & Stacks */
@@ -306,27 +360,36 @@
     .stack-sm { display: flex; flex-direction: column; gap: 10px; }
     .stack-xs { display: flex; flex-direction: column; gap: 6px; }
 
-    /* Hero Emerald Status Band */
+    /* Hero Emerald Status Band (Refined Calm Hierarchy) */
     .hero-band {
-      background: var(--primary);
+      background: linear-gradient(155deg, #059669 0%, #047857 100%);
       color: #FFFFFF;
-      padding: 14px 16px 18px;
+      padding: 14px 16px 16px;
     }
-    [data-theme="dark"] .hero-band { background: #064E3B; }
+    [data-theme="dark"] .hero-band {
+      background: linear-gradient(155deg, #065F46 0%, #064E3B 100%);
+    }
     .hero-top-row {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
     .hero-cycle-meta {
-      font-size: 0.78rem;
-      color: rgba(255, 255, 255, 0.9);
-      display: flex;
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.92);
+      display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       min-width: 0;
+      max-width: 100%;
+      flex: 1 1 140px;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 5px 10px;
+      border-radius: 999px;
     }
     .hero-actions {
       display: flex;
@@ -335,9 +398,9 @@
       flex-shrink: 0;
     }
     .hero-btn-ghost {
-      background: rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.15);
       color: #FFFFFF;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 600;
       padding: 0 9px;
       border-radius: 9px;
@@ -345,13 +408,16 @@
       align-items: center;
       gap: 4px;
       white-space: nowrap;
-      min-height: 34px;
+      min-height: 32px;
     }
-    .hero-btn-ghost:active { transform: scale(0.95); }
+    @media (hover: hover) {
+      .hero-btn-ghost:hover { background: rgba(255, 255, 255, 0.24); }
+    }
+    .hero-btn-ghost:active { transform: scale(0.94); }
     .hero-btn-solid {
       background: #FFFFFF;
       color: #065F46;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 700;
       padding: 0 10px;
       border-radius: 9px;
@@ -359,47 +425,174 @@
       align-items: center;
       gap: 4px;
       white-space: nowrap;
-      min-height: 34px;
+      min-height: 32px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
     }
-    .hero-btn-solid:active { transform: scale(0.95); }
+    @media (hover: hover) {
+      .hero-btn-solid:hover { background: #F0FDF4; }
+    }
+    .hero-btn-solid:active { transform: scale(0.94); }
+
+    .hero-balance-block {
+      margin-bottom: 14px;
+    }
+    .hero-balance-label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.8);
+      letter-spacing: 0.01em;
+    }
+    .hero-balance-val {
+      font-size: clamp(1.65rem, 6vw, 2.05rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      margin-top: 3px;
+    }
+    .hero-stats-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 14px;
+      margin-top: 8px;
+      font-size: 0.74rem;
+      color: rgba(255, 255, 255, 0.84);
+    }
+    .hero-stat-item {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .hero-stat-val {
+      color: #FFFFFF;
+      font-weight: 700;
+    }
 
     .pool-tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 4px;
       padding: 4px;
       border-radius: 13px;
-      background: rgba(0, 0, 0, 0.16);
-      margin-bottom: 14px;
+      background: rgba(0, 0, 0, 0.18);
     }
     .pool-tab {
+      min-width: 0;
       min-height: 44px;
       border-radius: 9px;
-      padding: 4px;
+      padding: 5px 4px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      color: rgba(255, 255, 255, 0.88);
+      color: rgba(255, 255, 255, 0.86);
     }
-    .pool-tab.active { background: #FFFFFF; color: #0F172A; }
-    .pool-tab-name { font-size: 0.7rem; font-weight: 600; }
-    .pool-tab-val { font-size: 0.7rem; font-weight: 700; margin-top: 1px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-    .pool-tab.active .pool-tab-val { color: var(--primary-dark); }
+    @media (hover: hover) {
+      .pool-tab:not(.active):hover { background: rgba(255, 255, 255, 0.1); }
+    }
+    .pool-tab:active { transform: scale(0.95); }
+    .pool-tab.active {
+      background: #FFFFFF;
+      color: #0F172A;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+    .pool-tab-name {
+      font-size: 0.7rem;
+      font-weight: 600;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .pool-tab-val {
+      font-size: 0.68rem;
+      font-weight: 600;
+      margin-top: 2px;
+      opacity: 0.9;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .pool-tab.active .pool-tab-val { color: var(--primary-dark); opacity: 1; font-weight: 700; }
 
-    .hero-balance-row {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 12px;
+    /* Mobile Collapsible Safe-to-Spend Drawer Card (cleanly separated from Hero) */
+    .hero-splitter-mobile {
+      padding: 10px 14px 4px;
+      background: var(--bg);
     }
-    .hero-balance-label { font-size: 0.75rem; color: rgba(255, 255, 255, 0.8); }
-    .hero-balance-val { font-size: 1.85rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; margin-top: 2px; }
-    .hero-balance-side { text-align: right; font-size: 0.74rem; color: rgba(255, 255, 255, 0.88); }
+    .splitter-collapse-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .splitter-summary-bar {
+      width: 100%;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      color: var(--text);
+    }
+    .splitter-summary-bar:active { background: var(--surface-alt); transform: scale(0.99); }
+    .splitter-summary-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .splitter-summary-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .splitter-summary-badge.over {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    .splitter-summary-label {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .splitter-summary-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .splitter-summary-val {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .splitter-summary-val.over { color: var(--danger); }
+    .splitter-collapse-body {
+      border-top: 1px solid var(--border-soft);
+      padding: 12px 14px 14px;
+    }
 
     /* Safe-to-Spend Splitter Card */
-    .splitter-card { border-radius: 15px; padding: 13px 14px; }
+    .splitter-card { border-radius: 15px; padding: 14px; }
+    .splitter-card.embedded-variant {
+      padding: 0;
+      border-radius: 0;
+      background: transparent;
+      border: none;
+      color: var(--text);
+    }
     .splitter-card.hero-variant {
       background: rgba(255, 255, 255, 0.14);
       border: 1px solid rgba(255, 255, 255, 0.22);
@@ -420,20 +613,25 @@
     }
     .seg-group {
       display: inline-flex;
+      max-width: 100%;
       padding: 3px;
-      border-radius: 9px;
+      border-radius: 10px;
       background: rgba(0, 0, 0, 0.16);
     }
-    .surface-variant .seg-group, .card .seg-group, .sheet .seg-group { background: var(--surface-alt); }
+    .surface-variant .seg-group, .embedded-variant .seg-group, .card .seg-group, .sheet .seg-group { background: var(--surface-alt); }
     .seg-btn {
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 600;
       padding: 5px 10px;
       border-radius: 7px;
       color: inherit;
-      opacity: 0.82;
+      opacity: 0.8;
       white-space: nowrap;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
+    .seg-btn:active { transform: scale(0.95); }
     .seg-btn.active {
       background: #FFFFFF;
       color: #065F46;
@@ -441,6 +639,7 @@
       box-shadow: var(--shadow-sm);
     }
     [data-theme="dark"] .surface-variant .seg-btn.active,
+    [data-theme="dark"] .embedded-variant .seg-btn.active,
     [data-theme="dark"] .card .seg-btn.active,
     [data-theme="dark"] .sheet .seg-btn.active {
       background: var(--primary);
@@ -450,13 +649,14 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 600;
       padding: 4px 6px;
       border-radius: 8px;
       color: inherit;
       white-space: nowrap;
     }
+    .switch-pill:active { transform: scale(0.96); }
     .switch-track {
       width: 32px;
       height: 18px;
@@ -466,11 +666,12 @@
       display: inline-flex;
       align-items: center;
       transition: background 160ms;
+      flex-shrink: 0;
     }
-    .surface-variant .switch-track { background: #CBD5E1; }
-    [data-theme="dark"] .surface-variant .switch-track { background: #334155; }
+    .surface-variant .switch-track, .embedded-variant .switch-track { background: #CBD5E1; }
+    [data-theme="dark"] .surface-variant .switch-track, [data-theme="dark"] .embedded-variant .switch-track { background: #334155; }
     .switch-track.on { background: #6EE7B7; }
-    .surface-variant .switch-track.on { background: var(--primary); }
+    .surface-variant .switch-track.on, .embedded-variant .switch-track.on { background: var(--primary); }
     .switch-thumb {
       width: 14px;
       height: 14px;
@@ -482,40 +683,49 @@
 
     .splitter-main {
       display: flex;
+      flex-wrap: wrap;
       align-items: flex-end;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px 12px;
     }
     .splitter-big {
-      font-size: 1.65rem;
+      font-size: 1.5rem;
       font-weight: 700;
       letter-spacing: -0.02em;
       line-height: 1.15;
       margin-top: 2px;
     }
     .splitter-over { color: #FECACA; }
-    .surface-variant .splitter-over { color: var(--danger); }
+    .surface-variant .splitter-over, .embedded-variant .splitter-over { color: var(--danger); }
     .splitter-inputs {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(138px, 1fr));
+      gap: 8px 12px;
       margin-top: 10px;
       padding-top: 10px;
       border-top: 1px solid rgba(255, 255, 255, 0.16);
     }
-    .surface-variant .splitter-inputs { border-top-color: var(--border); }
+    .surface-variant .splitter-inputs, .embedded-variant .splitter-inputs { border-top-color: var(--border); }
     .inline-num-field {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
+      min-width: 0;
+    }
+    .inline-num-field > span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
     }
     .inline-num-input {
       width: 68px;
+      flex-shrink: 0;
       text-align: right;
-      padding: 4px 7px;
-      border-radius: 7px;
+      padding: 5px 7px;
+      border-radius: 8px;
       border: 1px solid transparent;
       background: rgba(255, 255, 255, 0.16);
       color: #FFFFFF;
@@ -523,12 +733,12 @@
       font-size: 0.78rem;
     }
     .inline-num-input::placeholder { color: rgba(255, 255, 255, 0.65); }
-    .surface-variant .inline-num-input {
+    .surface-variant .inline-num-input, .embedded-variant .inline-num-input {
       background: var(--surface-alt);
       color: var(--text);
       border-color: var(--border);
     }
-    .surface-variant .inline-num-input::placeholder { color: var(--text-muted); }
+    .surface-variant .inline-num-input::placeholder, .embedded-variant .inline-num-input::placeholder { color: var(--text-muted); }
 
     /* Search & Filter Toolbar */
     .stream-toolbar {
@@ -548,6 +758,7 @@
       color: var(--text);
       font-size: 0.86rem;
       outline: none;
+      transition: border-color 150ms var(--ease-m3), box-shadow 150ms var(--ease-m3);
     }
     .input-box:focus, .select-box:focus {
       border-color: var(--primary);
@@ -570,53 +781,69 @@
       justify-content: center;
       color: var(--text-muted);
     }
-    .secret-eye:hover { color: var(--text); background: var(--border-soft); }
+    @media (hover: hover) {
+      .secret-eye:hover { color: var(--text); background: var(--border-soft); }
+    }
+    .secret-eye:active { transform: scale(0.92); }
 
-    /* Daily Transaction Stream (Zero-Pill Discipline) */
+    /* Daily Transaction Stream (Clean Scannable Hierarchy) */
     .stream-container { background: var(--surface); }
     .day-header {
-      padding: 8px 16px;
+      padding: 9px 16px 7px;
       background: var(--bg);
       border-bottom: 1px solid var(--border-soft);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.75rem;
+      gap: 10px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
       color: var(--text-muted);
     }
     .tx-row {
       width: 100%;
       text-align: left;
-      padding: 11px 16px;
-      min-height: 60px;
+      padding: 13px 16px;
+      min-height: 64px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       border-bottom: 1px solid var(--border-soft);
     }
-    .tx-row:hover { background: var(--bg); }
-    .tx-row:active { background: var(--surface-alt); }
-    .tx-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    @media (hover: hover) {
+      .tx-row:hover { background: var(--bg); }
+    }
+    .tx-row:active { background: var(--surface-alt); transform: scale(0.992); }
+    .tx-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
     .tx-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
       color: #FFFFFF;
       flex-shrink: 0;
     }
-    .tx-info { min-width: 0; }
-    .tx-title { font-size: 0.9rem; font-weight: 500; color: var(--text); }
-    .tx-sub { font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }
+    .tx-info { min-width: 0; flex: 1; }
+    .tx-title { font-size: 0.92rem; font-weight: 600; color: var(--text); line-height: 1.3; }
+    .tx-sub {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
     .tx-right { text-align: right; flex-shrink: 0; }
-    .tx-amt { font-size: 0.92rem; font-weight: 600; }
+    .tx-amt { font-size: 0.95rem; font-weight: 700; letter-spacing: -0.01em; }
     .tx-amt.income { color: var(--primary); }
     .tx-amt.transfer { color: var(--sky); }
     .tx-amt.refunded-zero { color: var(--text-muted); text-decoration: line-through; }
-    .tx-amt-sub { font-size: 0.7rem; color: var(--text-muted); }
+    .tx-amt-sub { font-size: 0.69rem; color: var(--text-muted); margin-top: 2px; }
 
     /* Empty State */
     .empty-box { padding: 40px 20px; text-align: center; }
@@ -652,22 +879,32 @@
     }
     .mobile-nav-grid {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       align-items: center;
       height: 60px;
       padding: 0 4px;
     }
     .mobile-tab {
-      min-height: 44px;
+      min-height: 46px;
+      min-width: 0;
+      border-radius: 12px;
+      padding: 2px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 3px;
       color: var(--text-muted);
-      font-size: 0.66rem;
+      font-size: 0.65rem;
       font-weight: 500;
     }
+    .mobile-tab > span {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .mobile-tab:active { transform: scale(0.92); background: var(--surface-alt); }
     .mobile-tab.active { color: var(--primary); font-weight: 600; }
     .fab-slot { display: flex; justify-content: center; margin-top: -20px; }
     .fab-btn {
@@ -682,8 +919,9 @@
       box-shadow: 0 8px 20px rgba(5, 150, 105, 0.35);
       user-select: none;
       touch-action: none;
+      transition: transform 180ms var(--ease-spring), box-shadow 180ms var(--ease-m3), background-color 160ms var(--ease-m3);
     }
-    .fab-btn:active { transform: scale(0.92); }
+    .fab-btn:active { transform: scale(0.9); box-shadow: 0 4px 12px rgba(5, 150, 105, 0.28); }
     .fab-btn.recording {
       background: var(--danger);
       box-shadow: 0 0 0 8px rgba(220, 38, 38, 0.24);
@@ -742,37 +980,42 @@
       color: var(--text-muted);
       flex-shrink: 0;
     }
-    .icon-btn:hover { background: var(--surface-alt); color: var(--text); }
+    @media (hover: hover) {
+      .icon-btn:hover { background: var(--surface-alt); color: var(--text); }
+    }
+    .icon-btn:active { transform: scale(0.9); background: var(--surface-alt); }
 
     /* Single-Screen Quick Entry Specifics */
     .qe-amount-bar {
       padding: 8px 16px;
       background: var(--bg);
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       flex-shrink: 0;
     }
-    .qe-pool-pills { display: flex; gap: 4px; flex-wrap: nowrap; }
+    .qe-pool-pills { display: flex; gap: 4px; flex-wrap: nowrap; min-width: 0; }
     .qe-pool-btn {
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 600;
-      padding: 5px 9px;
+      padding: 5px 8px;
       border-radius: 8px;
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text-muted);
       white-space: nowrap;
     }
+    .qe-pool-btn:active { transform: scale(0.94); }
     .qe-pool-btn.active { background: var(--primary); border-color: var(--primary); color: #FFFFFF; }
-    .qe-amount-display { text-align: right; min-width: 0; }
-    .qe-amount-num { font-size: 1.52rem; font-weight: 700; line-height: 1.15; }
+    .qe-amount-display { text-align: right; min-width: 0; margin-left: auto; }
+    .qe-amount-num { font-size: 1.48rem; font-weight: 700; line-height: 1.15; }
     .qe-amount-placeholder { color: var(--text-muted); opacity: 0.62; }
     .qe-tag-grid {
       padding: 6px 14px;
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 5px;
       max-height: 120px;
       overflow-y: auto;
@@ -781,6 +1024,8 @@
       flex-shrink: 0;
     }
     .qe-tag-btn {
+      min-width: 0;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -791,6 +1036,7 @@
       color: var(--text-muted);
       border: 1.5px solid transparent;
     }
+    .qe-tag-btn:active { transform: scale(0.93); }
     .qe-tag-btn.active {
       background: var(--primary-soft);
       border-color: var(--primary);
@@ -806,7 +1052,7 @@
       color: #FFFFFF;
       margin-bottom: 3px;
     }
-    .qe-tag-label { font-size: 0.7rem; font-weight: 500; white-space: nowrap; }
+    .qe-tag-label { font-size: 0.7rem; font-weight: 500; white-space: nowrap; max-width: 100%; }
     .qe-input-area {
       padding: 4px 14px 8px;
       display: flex;
@@ -826,7 +1072,7 @@
       justify-content: center;
       flex-shrink: 0;
     }
-    .qe-ai-btn:active { transform: scale(0.93); }
+    .qe-ai-btn:active { transform: scale(0.91); }
     .qe-ai-btn.recording { background: var(--danger); color: #FFFFFF; }
     /* STRICTLY SINGLE-LINE HORIZONTAL SCROLL CHIPS */
     .merchant-chip-strip {
@@ -850,6 +1096,7 @@
       font-weight: 500;
       flex-shrink: 0;
     }
+    .merchant-chip:active { transform: scale(0.94); }
     .merchant-chip.active { background: var(--primary); border-color: var(--primary); color: #FFFFFF; }
     .qe-meta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .qe-meta-input {
@@ -882,7 +1129,7 @@
       align-items: center;
       justify-content: center;
     }
-    .key-btn:active { transform: scale(0.94); }
+    .key-btn:active { transform: scale(0.92); background: var(--primary-soft); }
     .key-op { background: var(--border); }
     .key-submit {
       grid-column: span 2;
@@ -892,27 +1139,48 @@
       font-weight: 700;
       gap: 6px;
     }
+    .key-submit:active { background: var(--primary-dark); }
 
     /* Charts & KPIs */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
       padding-top: 12px;
       margin-top: 12px;
       border-top: 1px solid var(--border-soft);
     }
-    .kpi-label { font-size: 0.72rem; color: var(--text-muted); }
-    .kpi-val { font-size: 1.05rem; font-weight: 700; margin-top: 2px; }
+    .kpi-grid > div { min-width: 0; }
+    .kpi-label {
+      font-size: 0.71rem;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .kpi-val {
+      font-size: clamp(0.9rem, 3.2vw, 1.05rem);
+      font-weight: 700;
+      margin-top: 2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
     .svg-chart-wrap { width: 100%; display: flex; justify-content: center; align-items: center; }
     .cat-row {
       width: 100%;
-      padding: 9px 6px;
+      padding: 10px 6px;
+      border-radius: 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       border-bottom: 1px solid var(--border-soft);
     }
+    @media (hover: hover) {
+      .cat-row:hover { background: var(--bg); }
+    }
+    .cat-row:active { background: var(--surface-alt); transform: scale(0.99); }
     .cat-drill { padding: 4px 0 8px 34px; display: flex; flex-direction: column; gap: 4px; }
     .cat-drill-item {
       width: 100%;
@@ -922,8 +1190,10 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       font-size: 0.78rem;
     }
+    .cat-drill-item:active { background: var(--surface-alt); transform: scale(0.985); }
 
     /* Forms, Health Badges & Audit Log */
     .field-label {
@@ -946,7 +1216,7 @@
       font-weight: 500;
       gap: 10px;
     }
-    .health-text { font-size: 0.74rem; font-weight: 600; }
+    .health-text { font-size: 0.74rem; font-weight: 600; white-space: nowrap; }
     .health-ok { color: var(--primary); }
     .health-limit { color: var(--warning); }
     .health-bad { color: var(--danger); }
@@ -1019,7 +1289,7 @@
         position: sticky;
         top: 80px;
       }
-      .hero-band { border-radius: var(--radius-lg); }
+      .hero-band { border-radius: var(--radius-lg); padding: 18px 20px; }
       .hero-splitter-mobile { display: none; }
       .stream-toolbar {
         margin-top: 14px;
@@ -1139,6 +1409,7 @@
         'hero.cycleDistTitle': '本期支出分佈',
         'hero.fullChartsLink': '完整圖表 →',
 
+        'splitter.summaryTitle': '餘額切割器',
         'splitter.modeTarget': '定天數算閒錢',
         'splitter.modeSurvival': '定餐費算天數',
         'splitter.includeCash': '納入現金口袋',
@@ -1335,8 +1606,10 @@
         'settings.healthLimit': '狀態：限流冷卻 ({sec}s)',
         'settings.healthBad': '狀態：不可用 ({code})',
         'settings.healthIdle': '狀態：未檢測',
-        'settings.homescreenTitle': '手機加入主畫面引導',
-        'settings.homescreenDesc': '本系統為純單檔零依賴架構。在 iPhone Safari 點擊「分享 → 加入主畫面」，或在 Android Chrome 點擊右上選單「加到主畫面」，即可無網址列全螢幕快速開啟。',
+        'settings.homescreenTitle': '安裝 App（PWA 離線應用）',
+        'settings.homescreenDesc': '本系統已支援標準 PWA 安裝與離線快取。在 Android Chrome／Edge 點擊「安裝應用程式」（或下方一鍵安裝鈕），或在 iPhone Safari 點擊「分享 → 加入主畫面」，即可獨立視窗全螢幕運作。',
+        'settings.installPwaBtn': '一鍵安裝 App',
+        'settings.pwaInstalled': '已以獨立 App 模式運行',
         'settings.unbindMsg': '已解除綁定 Gist ID',
         'settings.unbindToast': '已解除綁定 Gist ID，下次同步將重新自動探索或建立',
         'settings.modelsUpdatedToast': '已更新模型清單（對話 {chat} / 轉寫 {trans} / Live {live}）',
@@ -1567,6 +1840,7 @@
         'hero.cycleDistTitle': '本期支出分布',
         'hero.fullChartsLink': '完整图表 →',
 
+        'splitter.summaryTitle': '余额切割器',
         'splitter.modeTarget': '定天数算闲钱',
         'splitter.modeSurvival': '定餐费算天数',
         'splitter.includeCash': '纳入现金口袋',
@@ -1763,8 +2037,10 @@
         'settings.healthLimit': '状态：限流冷却 ({sec}s)',
         'settings.healthBad': '状态：不可用 ({code})',
         'settings.healthIdle': '状态：未检测',
-        'settings.homescreenTitle': '手机添加到主屏幕引导',
-        'settings.homescreenDesc': '本系统为纯单文件零依赖架构。在 iPhone Safari 点击“分享 → 添加到主屏幕”，或在 Android Chrome 点击右上菜单“添加到主屏幕”，即可无地址栏全屏快速打开。',
+        'settings.homescreenTitle': '安装 App（PWA 离线应用）',
+        'settings.homescreenDesc': '本系统已支持标准 PWA 安装与离线缓存。在 Android Chrome／Edge 点击“安装应用”（或下方一键安装按钮），或在 iPhone Safari 点击“分享 → 添加到主屏幕”，即可独立窗口全屏运行。',
+        'settings.installPwaBtn': '一键安装 App',
+        'settings.pwaInstalled': '已以独立 App 模式运行',
         'settings.unbindMsg': '已解除绑定 Gist ID',
         'settings.unbindToast': '已解除绑定 Gist ID，下次同步将重新自动发现或创建',
         'settings.modelsUpdatedToast': '已更新模型列表（对话 {chat} / 转写 {trans} / Live {live}）',
@@ -1995,8 +2271,9 @@
         'hero.cycleDistTitle': 'Cycle Spending Breakdown',
         'hero.fullChartsLink': 'Full Charts →',
 
-        'splitter.modeTarget': 'Target Days → Free',
-        'splitter.modeSurvival': 'Daily Meal → Days',
+        'splitter.summaryTitle': 'Budget Splitter',
+        'splitter.modeTarget': 'Target Days',
+        'splitter.modeSurvival': 'Runway Days',
         'splitter.includeCash': 'Include Cash',
         'splitter.discretionaryLabel': 'Discretionary Safe-to-Spend',
         'splitter.overTag': ' · Over Budget',
@@ -2044,8 +2321,8 @@
         'charts.onlyPool': '{pool} Only',
         'charts.startDate': 'Start Date',
         'charts.endDate': 'End Date',
-        'charts.kpiNetExp': 'Net Spend (Excl. Refund)',
-        'charts.kpiDailyAvg': 'Daily Avg ({days}d)',
+        'charts.kpiNetExp': 'Net Spend',
+        'charts.kpiDailyAvg': 'Daily ({days}d)',
         'charts.kpiRealInc': 'Real Income',
         'charts.donutTitle': 'Spending by Category',
         'charts.donutHint': 'Tap slice or row to drill down',
@@ -2191,8 +2468,10 @@
         'settings.healthLimit': 'Status: Rate Limited ({sec}s)',
         'settings.healthBad': 'Status: Unavailable ({code})',
         'settings.healthIdle': 'Status: Untested',
-        'settings.homescreenTitle': 'Add to Home Screen Guide',
-        'settings.homescreenDesc': 'Zero-dependency single-file app. On iPhone Safari tap "Share → Add to Home Screen", or on Android Chrome tap menu → "Add to Home screen" for fullscreen access.',
+        'settings.homescreenTitle': 'Install App (Offline PWA)',
+        'settings.homescreenDesc': 'Supports full PWA installation and offline caching. On Chrome/Edge tap "Install App" (or the button below), or on iPhone Safari tap "Share → Add to Home Screen" to launch as a standalone app.',
+        'settings.installPwaBtn': 'Install App',
+        'settings.pwaInstalled': 'Running in standalone app mode',
         'settings.unbindMsg': 'Unbound Gist ID',
         'settings.unbindToast': 'Gist ID unbound; next sync will auto-discover or create one',
         'settings.modelsUpdatedToast': 'Models updated (Chat {chat} / Transcribe {trans} / Live {live})',
@@ -2404,6 +2683,30 @@
         return map[activeLang] || tag.name;
       }
       return tag.name;
+    }
+
+    const DEMO_CYCLE_NAMES = {
+      cyc_demo_prev: { 'zh-TW': '上一期生活費（已結算）', 'zh-CN': '上一期生活费（已结算）', en: 'Previous Living Cycle (Settled)' },
+      cyc_demo_active: { 'zh-TW': '本期生活費（進行中）', 'zh-CN': '本期生活费（进行中）', en: 'Current Living Cycle (Active)' }
+    };
+
+    function getLocalizedCycleName(cycle, lang = null) {
+      const activeLang = SUPPORTED_LANGS.includes(lang) ? lang : getLang();
+      if (!cycle) return t('hero.defaultCycle', null, activeLang);
+      const raw = String(cycle.name || '').trim();
+      if (DEMO_CYCLE_NAMES[cycle.id] && (!raw || Object.values(DEMO_CYCLE_NAMES[cycle.id]).includes(raw))) {
+        return DEMO_CYCLE_NAMES[cycle.id][activeLang] || raw;
+      }
+      // Match auto-generated default cycle names across all 3 languages
+      const mZh = raw.match(/^第\s*(\d+)\s*期[（(](\d+)\/(\d+)\s*(?:啟用|启用)[）)]$/);
+      if (mZh) {
+        return t('cycle.defaultName', { num: mZh[1], m: mZh[2], d: mZh[3] }, activeLang);
+      }
+      const mEn = raw.match(/^Cycle\s*(\d+)\s*\(Started\s*(\d+)\/(\d+)\)$/i);
+      if (mEn) {
+        return t('cycle.defaultName', { num: mEn[1], m: mEn[2], d: mEn[3] }, activeLang);
+      }
+      return raw || t('hero.defaultCycle', null, activeLang);
     }
 
     function getAiLangConfig(lang = null) {
@@ -3495,14 +3798,20 @@
       return Array.from(map.values());
     }
 
+    function formatCurrencyPrefix(currency = 'NT$') {
+      const c = String(currency || 'NT$');
+      return /[A-Za-z]$/.test(c) ? `${c} ` : c;
+    }
+
     function formatMoney(amount, currency = 'NT$', showSign = false) {
       const n = Number(amount) || 0;
       const abs = Math.abs(Math.round(n * 100) / 100);
       const locale = getAiLangConfig().locale;
       const formatted = abs.toLocaleString(locale, { maximumFractionDigits: 2 });
-      if (n < 0) return `-${currency}${formatted}`;
-      if (showSign && n > 0) return `+${currency}${formatted}`;
-      return `${currency}${formatted}`;
+      const prefix = formatCurrencyPrefix(currency);
+      if (n < 0) return `-${prefix}${formatted}`;
+      if (showSign && n > 0) return `+${prefix}${formatted}`;
+      return `${prefix}${formatted}`;
     }
 
     function formatDateHeader(dateKey, lang = null) {
@@ -4609,6 +4918,7 @@ Category deltas: ${deltaStr || 'No spending records yet'}.`;
     let activeLiveTranscript = '';
     let fabPressTimer = null;
     let fabIsHoldRecording = false;
+    let deferredInstallPrompt = null;
 
     const ui = {
       activeTab: 'ledger',
@@ -4618,6 +4928,12 @@ Category deltas: ${deltaStr || 'No spending records yet'}.`;
       whatIfSpend: '',
       targetDaysDraft: String(appState.settings.targetDays || 14),
       dailyMealDraft: String(appState.settings.dailyMealBaseline || 300),
+      splitterExpanded: false,
+      pwaInstallReady: false,
+      isStandalonePwa: Boolean(
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+        window.navigator.standalone === true
+      ),
 
       // Charts view
       chartsCycleId: 'active',
@@ -5046,6 +5362,15 @@ Category deltas: ${deltaStr || 'No spending records yet'}.`;
         box.innerHTML = renderSafeToSpendReadoutHtml(calc, mode, cur, variant, ui.whatIfSpend);
       });
 
+      const summaryValEl = document.querySelector('[data-splitter-summary-val]');
+      if (summaryValEl) {
+        const isOver = mode === 'target_days' && calc.isOverBudget;
+        summaryValEl.className = `splitter-summary-val num${isOver ? ' over' : ''}`;
+        summaryValEl.textContent = mode === 'target_days'
+          ? formatMoney(calc.discretionaryFunds, cur)
+          : `${calc.survivalDays} ${t('splitter.daysUnit')}`;
+      }
+
       if (sourceEl && sourceEl.getAttribute) {
         const inputKey = sourceEl.getAttribute('data-input');
         if (inputKey) {
@@ -5099,9 +5424,10 @@ Category deltas: ${deltaStr || 'No spending records yet'}.`;
       const mode = appState.settings.splitterMode === 'survival_days' ? 'survival_days' : 'target_days';
       const calc = calculateSafeToSpend(appState, balances, activeCycle, ui.whatIfSpend, getLiveSplitterOverrides());
       const isHero = variant === 'hero';
+      const variantClass = isHero ? 'hero-variant' : (variant === 'embedded' ? 'embedded-variant' : 'surface-variant');
       const mutedColor = isHero ? 'rgba(255,255,255,0.82)' : 'var(--text-muted)';
 
-      return `<div class="splitter-card ${isHero ? 'hero-variant' : 'surface-variant'}">
+      return `<div class="splitter-card ${variantClass}">
         <div class="splitter-head">
           <div class="seg-group">
             <button type="button" class="seg-btn ${mode === 'target_days' ? 'active' : ''}" data-action="set-splitter-mode" data-mode="target_days">${escapeHtml(t('splitter.modeTarget'))}</button>
@@ -5140,6 +5466,31 @@ Category deltas: ${deltaStr || 'No spending records yet'}.`;
             </label>
           </div>
         `}
+      </div>`;
+    }
+
+    function renderMobileSplitterAccordion(balances, activeCycle) {
+      const cur = appState.settings.currency;
+      const mode = appState.settings.splitterMode === 'survival_days' ? 'survival_days' : 'target_days';
+      const calc = calculateSafeToSpend(appState, balances, activeCycle, ui.whatIfSpend, getLiveSplitterOverrides());
+      const isOver = mode === 'target_days' && calc.isOverBudget;
+      const summaryLabel = mode === 'target_days' ? t('splitter.discretionaryLabel') : t('splitter.survivalLabel');
+      const summaryVal = mode === 'target_days'
+        ? formatMoney(calc.discretionaryFunds, cur)
+        : `${calc.survivalDays} ${t('splitter.daysUnit')}`;
+
+      return `<div class="splitter-collapse-card">
+        <button type="button" class="splitter-summary-bar" data-action="toggle-splitter-expand" aria-expanded="${ui.splitterExpanded}">
+          <div class="splitter-summary-left">
+            <span class="splitter-summary-badge ${isOver ? 'over' : ''}">${escapeHtml(t('splitter.summaryTitle'))}</span>
+            <span class="splitter-summary-label">${escapeHtml(summaryLabel)}</span>
+          </div>
+          <div class="splitter-summary-right">
+            <span class="splitter-summary-val num ${isOver ? 'over' : ''}" data-splitter-summary-val>${escapeHtml(summaryVal)}</span>
+            <span style="color:var(--text-muted);display:inline-flex;transform:rotate(${ui.splitterExpanded ? '180deg' : '0deg'});transition:transform 180ms var(--ease-m3);">${svgIcon('chevronDown', 15)}</span>
+          </div>
+        </button>
+        ${ui.splitterExpanded ? `<div class="splitter-collapse-body">${renderSafeToSpendCard(balances, activeCycle, 'embedded')}</div>` : ''}
       </div>`;
     }
 
@@ -5242,13 +5593,23 @@ Category deltas: ${deltaStr || 'No spending records yet'}.`;
           <section class="hero-band">
             <div class="hero-top-row">
               <div class="hero-cycle-meta truncate">
-                ${svgIcon('calendar', 14)}
-                <span class="truncate">${escapeHtml(activeCycle ? activeCycle.name : t('hero.defaultCycle'))} · ${escapeHtml(t('hero.dayCount', { days: activeStats.days }))}</span>
+                ${svgIcon('calendar', 13)}
+                <span class="truncate">${escapeHtml(getLocalizedCycleName(activeCycle))} · ${escapeHtml(t('hero.dayCount', { days: activeStats.days }))}</span>
               </div>
               <div class="hero-actions">
                 ${appState.settings.showQuickCalibrate ? `<button type="button" class="hero-btn-ghost" data-action="open-calibrate">${svgIcon('scale', 13)}<span>${escapeHtml(t('hero.calibrate'))}</span></button>` : ''}
                 <button type="button" class="hero-btn-solid" data-action="open-new-cycle">${svgIcon('plus', 13)}<span>${escapeHtml(t('hero.newCycle'))}</span></button>
                 ${renderCloudSyncButton('hero', 'mobile-sync-only')}
+              </div>
+            </div>
+
+            <div class="hero-balance-block">
+              <div class="hero-balance-label">${escapeHtml(selectedLabel)}</div>
+              <div class="hero-balance-val num">${escapeHtml(formatMoney(selectedBalance, cur))}</div>
+              <div class="hero-stats-strip">
+                <span class="hero-stat-item"><span>${escapeHtml(t('hero.cycleNetExp'))}</span><span class="hero-stat-val num">${escapeHtml(formatMoney(activeStats.totalNetExpense, cur))}</span></span>
+                <span style="opacity:0.4;">·</span>
+                <span class="hero-stat-item"><span>${escapeHtml(t('hero.dailyAvg'))}</span><span class="hero-stat-val num">${escapeHtml(formatMoney(activeStats.dailyAvg, cur))}</span></span>
               </div>
             </div>
 
@@ -5260,25 +5621,14 @@ Category deltas: ${deltaStr || 'No spending records yet'}.`;
                 </button>
               `).join('')}
             </div>
-
-            <div class="hero-balance-row">
-              <div>
-                <div class="hero-balance-label">${escapeHtml(selectedLabel)}</div>
-                <div class="hero-balance-val num">${escapeHtml(formatMoney(selectedBalance, cur))}</div>
-              </div>
-              <div class="hero-balance-side">
-                <div>${escapeHtml(t('hero.cycleNetExp'))} <span class="num" style="font-weight:700;">${escapeHtml(formatMoney(activeStats.totalNetExpense, cur))}</span></div>
-                <div style="margin-top:2px;">${escapeHtml(t('hero.dailyAvg'))} <span class="num" style="font-weight:700;">${escapeHtml(formatMoney(activeStats.dailyAvg, cur))}</span></div>
-              </div>
-            </div>
-
-            <div class="hero-splitter-mobile">
-              ${renderSafeToSpendCard(balances, activeCycle, 'hero')}
-            </div>
           </section>
 
+          <div class="hero-splitter-mobile">
+            ${renderMobileSplitterAccordion(balances, activeCycle)}
+          </div>
+
           <div class="stream-toolbar">
-            <div style="position:relative;flex:1;">
+            <div style="position:relative;flex:1;min-width:0;">
               <input type="search" ${NO_AUTOFILL} class="input-box" style="padding-left:34px;padding-top:7px;padding-bottom:7px;font-size:0.82rem;" placeholder="${escapeHtml(t('stream.searchPh'))}" value="${escapeHtml(ui.searchText)}" data-input="searchText">
               <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text-muted);display:flex;">${svgIcon('search', 15)}</span>
             </div>
@@ -5330,7 +5680,7 @@ Category deltas: ${deltaStr || 'No spending records yet'}.`;
                 <option value="active" ${ui.chartsCycleId === 'active' ? 'selected' : ''}>${escapeHtml(t('charts.activeCycle'))}</option>
                 <option value="all" ${ui.chartsCycleId === 'all' ? 'selected' : ''}>${escapeHtml(t('charts.allHistory'))}</option>
                 <option value="custom" ${ui.chartsCycleId === 'custom' ? 'selected' : ''}>${escapeHtml(t('charts.customRange'))}</option>
-                ${sortedCycles.map(c => `<option value="${escapeHtml(c.id)}" ${ui.chartsCycleId === c.id ? 'selected' : ''}>${escapeHtml(c.name)}${c.isActive ? escapeHtml(t('charts.activeSuffix')) : ''}</option>`).join('')}
+                ${sortedCycles.map(c => `<option value="${escapeHtml(c.id)}" ${ui.chartsCycleId === c.id ? 'selected' : ''}>${escapeHtml(getLocalizedCycleName(c))}${c.isActive ? escapeHtml(t('charts.activeSuffix')) : ''}</option>`).join('')}
               </select>
             </div>
             <div>
@@ -5422,9 +5772,9 @@ Category deltas: ${deltaStr || 'No spending records yet'}.`;
           <div class="stack-sm">
             ${sortedCycles.map(cyc => {
               const st = computeCycleStats(appState, cyc);
-              return `<div style="padding:10px 12px;border-radius:12px;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:10px;">
-                <div style="min-width:0;">
-                  <div style="font-size:0.86rem;font-weight:600;">${escapeHtml(cyc.name)} ${cyc.isActive ? `<span style="color:var(--primary);font-size:0.74rem;">${escapeHtml(t('charts.inProgress'))}</span>` : ''}</div>
+              return `<div style="padding:10px 12px;border-radius:12px;background:var(--bg);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 10px;">
+                <div style="min-width:0;flex:1 1 160px;">
+                  <div style="font-size:0.86rem;font-weight:600;">${escapeHtml(getLocalizedCycleName(cyc))} ${cyc.isActive ? `<span style="color:var(--primary);font-size:0.74rem;">${escapeHtml(t('charts.inProgress'))}</span>` : ''}</div>
                   <div style="font-size:0.74rem;color:var(--text-muted);margin-top:2px;">
                     ${escapeHtml(t('charts.cycleMeta', { budget: formatMoney(cyc.initialBudget, cur), carry: formatMoney(cyc.carryover, cur), days: st.days }))}
                   </div>
@@ -5495,8 +5845,8 @@ Category deltas: ${deltaStr || 'No spending records yet'}.`;
         </div>
 
         <div class="card stack-sm">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
-            <div>
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+            <div style="flex:1 1 200px;min-width:0;">
               <strong style="font-size:0.94rem;">${escapeHtml(t('ai.diagTitle'))}</strong>
               <div style="font-size:0.76rem;color:var(--text-muted);margin-top:2px;">${escapeHtml(t('ai.diagDesc'))}</div>
             </div>
@@ -5507,8 +5857,8 @@ Category deltas: ${deltaStr || 'No spending records yet'}.`;
         </div>
 
         <div class="card stack-sm">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
-            <div>
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+            <div style="flex:1 1 200px;min-width:0;">
               <strong style="font-size:0.94rem;">${escapeHtml(t('ai.liveTitle', { model: liveModelId }))}</strong>
               <div style="font-size:0.76rem;color:var(--text-muted);margin-top:2px;">${escapeHtml(t('ai.liveDesc'))}</div>
             </div>
@@ -5609,7 +5959,7 @@ Category deltas: ${deltaStr || 'No spending records yet'}.`;
             <div>
               <label class="field-label">${escapeHtml(t('settings.currencyLabel'))}</label>
               <select class="select-box" data-change="settingCurrency">
-                ${['NT$', 'HK$', '¥', '$', '€'].map(c => `<option value="${c}" ${s.currency === c ? 'selected' : ''}>${c}</option>`).join('')}
+                ${['NT$', 'HK$', 'MYR', '¥', '$', '€'].map(c => `<option value="${c}" ${s.currency === c ? 'selected' : ''}>${c === 'MYR' ? 'MYR (RM)' : c}</option>`).join('')}
               </select>
             </div>
             <label class="toggle-row" style="align-self:end;">
@@ -5783,12 +6133,21 @@ Category deltas: ${deltaStr || 'No spending records yet'}.`;
 
         <div class="card">
           <div style="display:flex;align-items:flex-start;gap:10px;">
-            <span style="color:var(--primary);margin-top:2px;">${svgIcon('smartphone', 18)}</span>
-            <div>
+            <span style="color:var(--primary);margin-top:2px;flex-shrink:0;">${svgIcon('smartphone', 18)}</span>
+            <div style="flex:1;min-width:0;">
               <strong style="font-size:0.88rem;">${escapeHtml(t('settings.homescreenTitle'))}</strong>
               <div style="font-size:0.78rem;color:var(--text-muted);margin-top:3px;line-height:1.55;">
                 ${escapeHtml(t('settings.homescreenDesc'))}
               </div>
+              ${ui.isStandalonePwa ? `
+                <div style="margin-top:8px;font-size:0.74rem;font-weight:600;color:var(--primary);display:inline-flex;align-items:center;gap:5px;">
+                  ${svgIcon('check', 14)}<span>${escapeHtml(t('settings.pwaInstalled'))}</span>
+                </div>
+              ` : ui.pwaInstallReady ? `
+                <div style="margin-top:10px;">
+                  <button type="button" class="btn-primary" style="min-height:36px;font-size:0.8rem;" data-action="install-pwa">${svgIcon('download', 15)}<span>${escapeHtml(t('settings.installPwaBtn'))}</span></button>
+                </div>
+              ` : ''}
             </div>
           </div>
         </div>
@@ -5914,7 +6273,7 @@ Category deltas: ${deltaStr || 'No spending records yet'}.`;
               </div>
             `}
             <div class="qe-amount-display">
-              <div class="qe-amount-num num ${isUsingPlaceholder ? 'qe-amount-placeholder' : ''}">${escapeHtml(cur)}${escapeHtml(displayExpr)}</div>
+              <div class="qe-amount-num num ${isUsingPlaceholder ? 'qe-amount-placeholder' : ''}">${escapeHtml(formatCurrencyPrefix(cur))}${escapeHtml(displayExpr)}</div>
               ${q.expr && /[+-]/.test(q.expr) ? `<div class="num" style="font-size:0.7rem;color:var(--primary);">= ${escapeHtml(formatMoney(evaluated, cur))}</div>` : ''}
             </div>
           </div>
@@ -6049,7 +6408,7 @@ Category deltas: ${deltaStr || 'No spending records yet'}.`;
                 <div>
                   <label class="field-label">${escapeHtml(t('detail.cycleEditLabel'))}</label>
                   <select name="cycleId" class="select-box">
-                    ${appState.cycles.filter(c => c && !c.deleted).slice().reverse().map(c => `<option value="${escapeHtml(c.id)}" ${tx.cycleId === c.id ? 'selected' : ''}>${escapeHtml(c.name)}${c.isActive ? escapeHtml(t('detail.cycleActiveSuffix')) : ''}</option>`).join('')}
+                    ${appState.cycles.filter(c => c && !c.deleted).slice().reverse().map(c => `<option value="${escapeHtml(c.id)}" ${tx.cycleId === c.id ? 'selected' : ''}>${escapeHtml(getLocalizedCycleName(c))}${c.isActive ? escapeHtml(t('detail.cycleActiveSuffix')) : ''}</option>`).join('')}
                   </select>
                 </div>
                 <div>
@@ -6110,7 +6469,7 @@ Category deltas: ${deltaStr || 'No spending records yet'}.`;
               <div class="stack-xs" style="font-size:0.82rem;">
                 <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-muted);">${escapeHtml(t('detail.poolLabel'))}</span><strong>${escapeHtml(tx.type === 'transfer' ? `${getPoolLabel(tx.pool, true)} → ${getPoolLabel(tx.toPool, true)}` : getPoolLabel(tx.pool, true))}</strong></div>
                 <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-muted);">${escapeHtml(t('detail.catLabel'))}</span><strong>${escapeHtml(tag.name)}</strong></div>
-                <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-muted);">${escapeHtml(t('detail.cycleLabel'))}</span><strong>${escapeHtml(cycle ? cycle.name : t('detail.unspecified'))}</strong></div>
+                <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-muted);">${escapeHtml(t('detail.cycleLabel'))}</span><strong>${escapeHtml(cycle ? getLocalizedCycleName(cycle) : t('detail.unspecified'))}</strong></div>
                 <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-muted);">${escapeHtml(t('detail.timeLabel'))}</span><span class="num">${escapeHtml(toLocalDateTimeInputValue(tx.date).replace('T', ' '))}</span></div>
                 ${tx.note ? `<div style="display:flex;justify-content:space-between;gap:12px;"><span style="color:var(--text-muted);flex-shrink:0;">${escapeHtml(t('detail.noteShort'))}</span><span style="text-align:right;">${escapeHtml(tx.note)}</span></div>` : ''}
               </div>
@@ -6178,7 +6537,7 @@ Category deltas: ${deltaStr || 'No spending records yet'}.`;
           </div>
           <form data-submit="start-new-cycle" class="sheet-body stack-md">
             <div style="padding:12px;border-radius:12px;background:var(--bg);font-size:0.8rem;">
-              <div>${t('cycle.prevSummary', { name: escapeHtml(activeCycle ? activeCycle.name : ''), days: activeStats.days })}</div>
+              <div>${t('cycle.prevSummary', { name: escapeHtml(activeCycle ? getLocalizedCycleName(activeCycle) : ''), days: activeStats.days })}</div>
               <div style="margin-top:4px;">${t('cycle.prevStats', { exp: escapeHtml(formatMoney(activeStats.totalNetExpense, cur)), avg: escapeHtml(formatMoney(activeStats.dailyAvg, cur)), rem: escapeHtml(formatMoney(balances.living, cur)) })}</div>
             </div>
             <div>
@@ -6559,6 +6918,29 @@ Category deltas: ${deltaStr || 'No spending records yet'}.`;
         return;
       }
 
+      if (action === 'toggle-splitter-expand') {
+        haptic(6);
+        ui.splitterExpanded = !ui.splitterExpanded;
+        renderMain();
+        return;
+      }
+
+      if (action === 'install-pwa') {
+        haptic(10);
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          try {
+            const choice = await deferredInstallPrompt.userChoice;
+            if (choice && choice.outcome === 'accepted') {
+              deferredInstallPrompt = null;
+              ui.pwaInstallReady = false;
+              renderMain();
+            }
+          } catch (err) {}
+        }
+        return;
+      }
+
       if (action === 'set-splitter-mode') {
         haptic(6);
         const mode = target.getAttribute('data-mode') === 'survival_days' ? 'survival_days' : 'target_days';
@@ -6930,6 +7312,13 @@ Category deltas: ${deltaStr || 'No spending records yet'}.`;
       if (action === 'set-language') {
         haptic(6);
         const lang = SUPPORTED_LANGS.includes(target.getAttribute('data-lang')) ? target.getAttribute('data-lang') : 'zh-TW';
+        ui.syncMessage = '';
+        ui.toast = null;
+        ui.aiQueryError = '';
+        ui.aiDiagError = '';
+        ui.liveError = '';
+        ui.detailError = '';
+        if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
         commitState({ ...appState, settings: { ...appState.settings, language: lang }, settingsUpdatedAt: new Date().toISOString() });
         return;
       }
@@ -7485,6 +7874,46 @@ Category deltas: ${deltaStr || 'No spending records yet'}.`;
       renderTopbar();
       renderBanners();
     });
+
+    // Tactile Click Ripple Effect UX (GPU-accelerated, respects prefers-reduced-motion)
+    const RIPPLE_SELECTOR = '.btn-primary, .btn-outline, .btn-danger, .btn-danger-outline, .hero-btn-ghost, .hero-btn-solid, .sync-btn, .pool-tab, .seg-btn, .tx-row, .mobile-tab, .fab-btn, .key-btn, .qe-tag-btn, .qe-pool-btn, .qe-ai-btn, .merchant-chip, .cat-row, .cat-drill-item, .icon-btn, .splitter-summary-bar, .desktop-nav-btn';
+    document.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const host = e.target && e.target.closest ? e.target.closest(RIPPLE_SELECTOR) : null;
+      if (!host || host.disabled) return;
+      const rect = host.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      host.classList.add('ripple-host');
+      const wave = document.createElement('span');
+      wave.className = 'ux-ripple-wave';
+      const diameter = Math.max(rect.width, rect.height) * 2.1;
+      wave.style.width = `${diameter}px`;
+      wave.style.height = `${diameter}px`;
+      wave.style.left = `${e.clientX - rect.left}px`;
+      wave.style.top = `${e.clientY - rect.top}px`;
+      host.appendChild(wave);
+      setTimeout(() => wave.remove(), 480);
+    }, { passive: true });
+
+    // PWA Install Prompt & Service Worker Registration (GitHub Pages compatible)
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      ui.pwaInstallReady = true;
+      if (ui.activeTab === 'settings') renderMain();
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      ui.pwaInstallReady = false;
+      ui.isStandalonePwa = true;
+      if (ui.activeTab === 'settings') renderMain();
+    });
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+      });
+    }
 
     // Boot Application
     applyThemeAndScale();
